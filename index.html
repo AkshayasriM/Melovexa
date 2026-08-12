@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Melovexa | Audio-Reactive Generative Workstation</title>
+  <meta name="description" content="Melovexa is a Interactive Audio & Visual Music Studio built with Web Audio API and HTML5 Canvas." />
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+   
+</head>
+<body class="theme-neon">
+  <!-- Start Overlay for AudioContext Activation -->
+  <div id="start-overlay" class="start-overlay">
+    <div class="overlay-card glass-panel">
+      <div class="glow-orb"></div>
+      <div class="overlay-icon">⚡</div>
+      <h1>Melovexa</h1>
+      <p>Interactive Audio & Visual Music Studio</p>
+      <div class="tech-tags">
+        <span class="tag">Web Audio API</span>
+        <span class="tag">HTML5 Canvas 2D/3D</span>
+        <span class="tag">Polyphonic Synth</span>
+        <span class="tag">16-Step Sequencer</span>
+      </div>
+      <button id="btn-start-audio" class="btn btn-primary btn-glow btn-lg">
+        <span class="icon">▶</span> Initialize Audio Engine
+      </button>
+      <p class="overlay-hint">Tip: Use computer keyboard (A-K keys) or click piano keys once initialized!</p>
+    </div>
+  </div>
+  <div class="app-container">
+    <!-- Top Navigation Header -->
+    <header class="app-header glass-panel">
+      <div class="header-brand">
+        <div class="logo-icon">
+          <div class="pulse-ring"></div>
+          <span class="symbol">🎛️</span>
+        </div>
+        <div class="brand-text">
+          <h2>AURA<span>SYNTH</span></h2>
+          <span class="subtitle">Generative Audio-Visual Workstation</span>
+        </div>
+      </div>
+      <div class="header-center">
+        <div class="preset-selector-wrapper">
+          <label for="preset-select">PATCH PRESET:</label>
+          <select id="preset-select" class="custom-select">
+            <option value="cyberpunk">Cyberpunk Lead</option>
+            <option value="ambient">Ambient Space Pad</option>
+            <option value="retrowave">80s Retro Bass</option>
+            <option value="cosmic">Cosmic Arp</option>
+          </select>
+        </div>
+<div class="status-indicator" id="audio-status">
+          <span class="status-dot"></span>
+          <span class="status-text">Audio Ready</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-record" class="btn btn-danger">
+          <span class="record-dot"></span> <span id="record-text">Record WAV</span>
+        </button>
+        <button id="btn-export-json" class="btn btn-secondary" title="Export Patch Config">
+          💾 Save Patch
+        </button>
+        <button id="btn-fullscreen" class="btn btn-icon" title="Toggle Fullscreen">
+          ⛶
+        </button>
+      </div>
+    </header>
+    <!-- Main Workspace Grid -->
+    <main class="workspace-grid">
+      <!-- Left Panel: Synthesizer Controls -->
+      <aside class="panel left-panel glass-panel">
+        <div class="panel-header">
+          <h3>SYNTH ENGINE</h3>
+          <span class="badge">DSP v2.0</span>
+        </div>
+        <div class="panel-content scrollable">
+             <!-- Oscillator Section -->
+          <section class="control-group">
+            <div class="group-title">
+              <span class="icon">🌊</span> OSCILLATOR
+            </div>
+            
+            <div class="waveform-selector">
+              <button class="wave-btn active" data-wave="sine" title="Sine Wave">Sine</button>
+              <button class="wave-btn" data-wave="square" title="Square Wave">Square</button>
+              <button class="wave-btn" data-wave="sawtooth" title="Sawtooth Wave">Saw</button>
+              <button class="wave-btn" data-wave="triangle" title="Triangle Wave">Tri</button>
+            </div>
+            <div class="knob-row">
+              <div class="knob-control">
+                <label>OCTAVE</label>
+                <input type="range" id="param-octave" min="-2" max="2" value="0" step="1" />
+                <span class="val-display" id="val-octave">0</span>
+              </div>
+              <div class="knob-control">
+                <label>DETUNE</label>
+                <input type="range" id="param-detune" min="-50" max="50" value="0" step="1" />
+                <span class="val-display" id="val-detune">0 cents</span>
+              </div>
+            </div>
+          </section>
+          <!-- Envelope (ADSR) Section -->
+          <section class="control-group">
+            <div class="group-title">
+                <span class="icon">📈</span> AMP ENVELOPE (ADSR)
+            </div>
+            <div class="adsr-sliders">
+              <div class="slider-control">
+                <label>ATTACK</label>
+                <input type="range" id="param-attack" min="0.001" max="2" value="0.05" step="0.01" />
+                <span class="val-display" id="val-attack">0.05s</span>
+              </div>
+              <div class="slider-control">
+                <label>DECAY</label>
+                <input type="range" id="param-decay" min="0.01" max="2" value="0.3" step="0.01" />
+                <span class="val-display" id="val-decay">0.30s</span>
+              </div>
+              <div class="slider-control">
+                <label>SUSTAIN</label>
+                <input type="range" id="param-sustain" min="0" max="1" value="0.6" step="0.01" />
+                <span class="val-display" id="val-sustain">0.60</span>
+              </div>
+              <div class="slider-control">
+                <label>RELEASE</label>
+                <input type="range" id="param-release" min="0.01" max="4" value="0.8" step="0.01" />
+                <span class="val-display" id="val-release">0.80s</span>
+              </div>
+            </div>
+          </section>
+          <!-- Filter & Effects Section -->
+          <section class="control-group">
+            <div class="group-title">
+              <span class="icon">🎚️</span> BIQUAD FILTER & FX
+            </div>
+            <div class="filter-type-selector">
+              <button class="filter-btn active" data-filter="lowpass">Lowpass</button>
+              <button class="filter-btn" data-filter="highpass">Highpass</button>
+              <button class="filter-btn" data-filter="bandpass">Bandpass</button>
+            </div>
+<div class="knob-grid">
+              <div class="knob-control">
+                <label>CUTOFF</label>
+                <input type="range" id="param-cutoff" min="20" max="12000" value="3500" step="10" />
+                <span class="val-display" id="val-cutoff">3500 Hz</span>
+              </div>
+              <div class="knob-control">
+                <label>RESONANCE</label>
+                <input type="range" id="param-reso" min="0.1" max="20" value="2.5" step="0.1" />
+                <span class="val-display" id="val-reso">2.5</span>
+              </div>
+              <div class="knob-control">
+                <label>DELAY TIME</label>
+                <input type="range" id="param-delay-time" min="0" max="1" value="0.25" step="0.01" />
+                <span class="val-display" id="val-delay-time">0.25s</span>
+              </div>
+              <div class="knob-control">
+                <label>DELAY FEEDBACK</label>
+                <input type="range" id="param-delay-fb" min="0" max="0.85" value="0.35" step="0.01" />
+                <span class="val-display" id="val-delay-fb">35%</span>
+              </div>
+              <div class="knob-control">
+                <label>DISTORTION</label>
+                <input type="range" id="param-drive" min="0" max="100" value="5" step="1" />
+                <span class="val-display" id="val-drive">5%</span>
+              </div>
+              <div class="knob-control">
+                <label>REVERB WET</label>
+                <input type="range" id="param-reverb" min="0" max="1" value="0.3" step="0.01" />
+                <span class="val-display" id="val-reverb">30%</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+      <!-- Center Panel: Generative Visualizer & Piano Keyboard -->
+       <section class="panel center-panel glass-panel">
+        <!-- Visualizer Canvas Container -->
+        <div class="visualizer-container">
+          <canvas id="visual-canvas"></canvas>
+          
+          <!-- Canvas Overlay HUD Controls -->
+          <div class="canvas-hud">
+            <div class="hud-left">
+              <div class="mode-pills">
+                <button class="hud-btn active" data-mode="nebula">✨ Nebula Cloud</button>
+                <button class="hud-btn" data-mode="matrix">🕸️ Spatial Matrix</button>
+                <button class="hud-btn" data-mode="pulsar">💫 Audio Pulsar</button>
+                <button class="hud-btn" data-mode="spectrum">📊 Equalizer Grid</button>
+              </div>
+            </div>
+            <div class="hud-right">
+              <div class="palette-picker">
+                <button class="palette-btn p-cyber active" data-palette="cyber" title="Cyberpunk Cyan/Magenta"></button>
+                <button class="palette-btn p-aurora" data-palette="aurora" title="Aurora Emerald/Purple"></button>
+                <button class="palette-btn p-solar" data-palette="solar" title="Solar Gold/Crimson"></button>
+                <button class="palette-btn p-monochrome" data-palette="monochrome" title="Neon White/Blue"></button>
+              </div>
+              <span class="fps-meter" id="fps-meter">60 FPS</span>
+            </div>
+          </div>
+        </div>
+        <!-- 16-Step Beat & Melody Sequencer -->
+        <div class="sequencer-container glass-subpanel">
+          <div class="seq-controls">
+            <div class="seq-title">
+              <span class="icon">🎹</span> STEP SEQUENCER
+            </div>
+            <div class="seq-actions">
+              <button id="btn-seq-play" class="btn btn-primary btn-sm">▶ PLAY</button>
+              <button id="btn-seq-clear" class="btn btn-ghost btn-sm">🗑 Clear</button>
+              <div class="bpm-control">
+                <label>BPM:</label>
+                <input type="number" id="seq-bpm" min="40" max="220" value="120" />
+              </div>
+            </div>
+          </div>
+          <div class="seq-grid-wrapper">
+            <div class="seq-row" data-track="kick">
+              <span class="track-label">KICK</span>
+              <div class="steps-row" id="seq-kick-steps"></div>
+            </div>
+            <div class="seq-row" data-track="snare">
+              <span class="track-label">SNARE</span>
+              <div class="steps-row" id="seq-snare-steps"></div>
+            </div>
+            <div class="seq-row" data-track="hihat">
+              <span class="track-label">HIHAT</span>
+              <div class="steps-row" id="seq-hihat-steps"></div>
+            </div>
+            <div class="seq-row" data-track="synth">
+              <span class="track-label">SYNTH</span>
+              <div class="steps-row" id="seq-synth-steps"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Piano Keyboard -->
+        <div class="keyboard-container">
+          <div class="octave-selector">
+            <button id="btn-oct-down" class="btn btn-ghost btn-sm">◀ Octave -</button>
+            <span id="current-octave-display">Octave: 4</span>
+            <button id="btn-oct-up" class="btn btn-ghost btn-sm">Octave + ▶</button>
+          </div>
+          <div class="piano-keys" id="piano-keys">
+            <!-- Keys dynamically populated or structured -->
+          </div>
+        </div>
+      </section>
+      <!-- Right Panel: Master Oscilloscope & Info -->
+      <aside class="panel right-panel glass-panel">
+        <div class="panel-header">
+          <h3>MASTER MONITOR</h3>
+          <span class="badge badge-pulse">LIVE</span>
+        </div>
+        <div class="panel-content scrollable">
+          <!-- Master Volume & Oscilloscope -->
+          <section class="control-group">
+            <div class="group-title">
+              <span class="icon">🔊</span> MASTER OUTPUT
+            </div>
+            <div class="master-volume-control">
+              <label>MASTER VOLUME</label>
+              <div class="slider-with-meter">
+                <input type="range" id="param-master-vol" min="0" max="1" value="0.75" step="0.01" />
+                <span class="val-display" id="val-master-vol">75%</span>
+              </div>
+            </div>
+            <div class="scope-box">
+              <label>WAVEFORM SCOPE</label>
+              <canvas id="scope-canvas" width="280" height="110"></canvas>
+            </div>
+          </section>
+          <!-- Keyboard Shortcut Guide -->
+          <section class="control-group">
+            <div class="group-title">
+              <span class="icon">⌨️</span> KEYBOARD MAPPING
+            </div>
+            <div class="key-mappings">
+              <div class="key-map-row"><kbd>A</kbd> <span>C4</span></div>
+              <div class="key-map-row"><kbd>W</kbd> <span>C#4</span></div>
+              <div class="key-map-row"><kbd>S</kbd> <span>D4</span></div>
+              <div class="key-map-row"><kbd>E</kbd> <span>D#4</span></div>
+              <div class="key-map-row"><kbd>D</kbd> <span>E4</span></div>
+              <div class="key-map-row"><kbd>F</kbd> <span>F4</span></div>
+              <div class="key-map-row"><kbd>T</kbd> <span>F#4</span></div>
+              <div class="key-map-row"><kbd>G</kbd> <span>G4</span></div>
+              <div class="key-map-row"><kbd>Y</kbd> <span>G#4</span></div>
+              <div class="key-map-row"><kbd>H</kbd> <span>A4</span></div>
+              <div class="key-map-row"><kbd>U</kbd> <span>A#4</span></div>
+              <div class="key-map-row"><kbd>J</kbd> <span>B4</span></div>
+              <div class="key-map-row"><kbd>K</kbd> <span>C5</span></div>
+            </div>
+          </section>
+<!-- Portfolio / Resume Feature Highlights -->
+          <section class="control-group portfolio-card">
+            <div class="group-title">
+              <span class="icon">🚀</span> RESUME HIGHLIGHTS
+            </div>
+            <ul class="feature-list">
+              <li>⚡ Web Audio API Synthesizer (ADSR, Biquad Filter, LFO)</li>
+              <li>🎨 Real-time Audio-Reactive 60FPS Canvas Physics</li>
+              <li>🎹 Polyphonic Sound Generation & Custom Wave Shaper</li>
+              <li>🎙️ In-Browser Audio Recording to WAV</li>
+              <li>🎛️ 16-Step Beat Sequencer with Beat Quantization</li>
+            </ul>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <script src="app.bundle.js"></script>
+</body>
+</html>
